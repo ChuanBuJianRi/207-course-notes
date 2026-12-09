@@ -36,6 +36,9 @@ mvn -P exercises test -pl exercises/ex01-odd-sum
 
 ## Available exercises
 
+The [written solutions](WRITTEN_SOLUTIONS.md) include the UML diagrams,
+design decisions, and answers to the chapters' thought and review questions.
+
 Exercises are numbered in the order the chapters appear in the
 [table of contents](../README.md). Most are checked by JUnit tests you run
 yourself; a few are design exercises with no automated test — the ones with
