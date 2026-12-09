@@ -282,3 +282,17 @@ in `Report`, move file output to `ReportFileWriter`, and email delivery to
 `ReportEmailer`. Where callers need interchangeable delivery, define a small
 `ReportOutput` interface and inject its implementation. That further supports
 DIP without requiring unrelated clients to know every delivery mechanism.
+
+## Chapter 12: Deriving design patterns from principles
+
+[Chapter 12 reflection, §12.1.2](../12-design-patterns.md#1212-an-analogy-mathematical-axioms-and-theorems)
+
+| Pattern | How the principle leads to the design |
+| --- | --- |
+| Simple Factory | A drawing client that switches on user input to construct shapes has two reasons to change. Either the drawing rules change or the available shapes change. Applying single responsibility moves construction into `SimpleShapeFactory.getShape`. Adding a triangle changes one factory switch, and the client still draws a `Shape`. |
+| Abstract Factory | Suppose a renderer needs to create shapes repeatedly after the user chooses a shape type. Dependency inversion suggests giving the renderer a `ShapeFactory`. It can call `getShape()` without knowing a concrete constructor. To support triangles, add a `TriangleFactory` and select it at setup. The renderer stays closed to that change. |
+| Builder | A request under construction has a growing list of headers, while a finished request is ready to send. Separating these responsibilities puts the intermediate state in `Request.Builder`. The caller names each step with `url` and `addHeader`, and calls `build()` when the request is complete. |
+| Strategy | If `Navigator.getDirections` switches on the mode of travel, adding cycling requires editing the navigator. The open/closed principle suggests defining a `DirectionGenerator` and delegating the route calculation to it. Cycling then needs one new implementation. Exercise 16's `setDirectionGenerator` also lets the same navigator switch modes at runtime. |
+| Observer | If a ViewModel calls each concrete view when its data changes, adding a second view requires editing the ViewModel. Dependency inversion suggests a listener interface. Views subscribe through that interface, and the ViewModel publishes one change event to its listeners. Each view decides how to display it. |
+| Façade | Pay calculation, hours reporting, and storage change for different reasons, so single responsibility separates them into three classes. To keep clients from having to coordinate those classes, `EmployeeFacade` exposes the common operations and delegates each call. A change to payroll rules belongs in `PayCalculator`. |
+| Adapter | The box office depends on `Sellable`, but the existing `Ticket` provides `sell()` and `getNumber()`. To preserve the client abstraction, `MovieTicket` implements `Sellable` and wraps a `Ticket`. Its `sellTo` delegates to `sell()`, and its description combines the ticket number with a seat number. This extends the box office to another ticket type through its existing interface. |
