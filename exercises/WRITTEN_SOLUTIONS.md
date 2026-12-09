@@ -4,6 +4,78 @@ These answers accompany the completed Java exercises. The original course notes
 and test files are unchanged. The library design is one possible solution; its
 assumptions and alternatives are stated below.
 
+## Chapter 0: Branching and merging
+
+This practice exercise accompanies [Working with Git in CSC207](../00-introduction-to-git.md).
+Run the commands in a new temporary directory with Git author details configured.
+The file `tasks.txt` stands in for the labels on a task screen.
+
+### Merge a feature into main
+
+```sh
+git init -b main
+printf 'Add task\n' > tasks.txt
+git add tasks.txt
+git commit -m "Add the task action"
+
+git switch -c feature/complete-task
+printf 'Complete task\n' >> tasks.txt
+git add tasks.txt
+git commit -m "Add the completion action"
+
+git switch main
+git merge --ff-only feature/complete-task
+cat tasks.txt
+```
+
+The current branch receives the change. Here, `main` can move directly to the
+feature commit because its tip is an ancestor of that commit. This is a
+**fast-forward**. Both branch names now point to the same commit, and the file
+contains both actions.
+
+### Resolve a conflict after two branches diverge
+
+Continue in the same repository. Both branches will rename the first action.
+The feature specifies the verb *Create* and the main branch specifies the noun
+*assignment*.
+
+```sh
+git switch -c feature/create-label
+printf 'Create task\nComplete task\n' > tasks.txt
+git add tasks.txt
+git commit -m "Use Create for the first action"
+
+git switch main
+printf 'Add assignment\nComplete task\n' > tasks.txt
+git add tasks.txt
+git commit -m "Clarify what the first action adds"
+
+git merge feature/create-label
+```
+
+The merge pauses because both branches edited the same line. Run `git status`
+to find the unmerged file and `git diff` to inspect the conflict. In
+`tasks.txt`, the `<<<<<<< HEAD` side contains `Add assignment` from the current
+branch. The other side contains `Create task` from the feature branch.
+
+Combine both wording changes into `Create assignment`, keep the second action,
+and stage the resolved file. In this two-line example the following commands
+write the full resolution and finish the merge:
+
+```sh
+printf 'Create assignment\nComplete task\n' > tasks.txt
+git add tasks.txt
+git diff --cached
+git commit -m "Merge the task label changes"
+cat tasks.txt
+git log --graph --oneline --decorate --all
+```
+
+The file should contain `Create assignment` followed by `Complete task`.
+The graph now shows a merge commit with two parents, one for each branch tip
+before the merge. To abandon the attempt while the conflict is still pending,
+use `git merge --abort` before committing the resolution.
+
 ## Chapter 3: UML and Java
 
 ### Question 1: Account declarations
