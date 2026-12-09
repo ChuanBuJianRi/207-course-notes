@@ -54,7 +54,8 @@ public class MyHashing {
   public int hash(char value) {
     int previous = seed;
     seed = value;
-    return (previous + value) % MODULO;
+    long sum = (long) previous + value;
+    return (int) (sum % MODULO);
   }
 
   /**
